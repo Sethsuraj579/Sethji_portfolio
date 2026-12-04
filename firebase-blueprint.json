@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User portfolio profile information synced across sessions and devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the profile owner."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "linkedin": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "github": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "wikimedia": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "skills": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "workExperience": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "openSource": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "projects": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "certifications": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "depotMode": {
+          "type": "string",
+          "enum": ["nadia", "profile"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "fullName",
+        "depotMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DepotProgress": {
+      "title": "DepotProgress",
+      "description": "Tracks which 3D shipping containers have been opened and inspected.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "openedContainers": {
+          "type": "array",
+          "description": "Bounded list of up to 7 opened container IDs."
+        },
+        "lastContainerId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "openedContainers",
+        "lastContainerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile document containing resume and depot display preferences."
+    },
+    "/users/{userId}/progress/{docId}": {
+      "schema": {
+        "$ref": "#/entities/DepotProgress"
+      },
+      "description": "Private user progress document tracking inspected containers."
+    }
+  }
+}

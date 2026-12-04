@@ -1,0 +1,6 @@
+{
+  "name": "Nadia's Depot",
+  "description": "Interactive 3D container-crane portfolio hero with profile sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
