@@ -121,6 +121,10 @@ function DepotApp() {
 
   // Auth listener + Firestore subscriptions
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     let unsubProfile: (() => void) | undefined;
     let unsubProgress: (() => void) | undefined;
 
@@ -306,6 +310,10 @@ function DepotApp() {
 
   const handleSignIn = async () => {
     setSyncError(null);
+    if (!auth) {
+      setSyncError('Firebase env vars are not configured on this host yet.');
+      return;
+    }
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
@@ -315,6 +323,7 @@ function DepotApp() {
 
   const handleSignOut = async () => {
     setSyncError(null);
+    if (!auth) return;
     await signOut(auth);
   };
 

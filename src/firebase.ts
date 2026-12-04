@@ -1,5 +1,5 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import {
   doc,
   getDocFromServer,
@@ -7,9 +7,9 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
 import {
   DEFAULT_PROFILE,
   PROFILE_LIMITS,
@@ -17,9 +17,48 @@ import {
   type UserProfileData,
 } from './profileData';
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+interface AppletFirebaseConfig {
+  projectId?: string;
+  appId?: string;
+  apiKey?: string;
+  authDomain?: string;
+  firestoreDatabaseId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+}
+
+const configModules = import.meta.glob<{ default: AppletFirebaseConfig }>(
+  '../firebase-applet-config.json',
+  { eager: true }
+);
+const localJsonConfig = Object.values(configModules)[0]?.default;
+
+const firebaseConfig: AppletFirebaseConfig = localJsonConfig ?? {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID,
+};
+
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
+);
+
+let app: FirebaseApp | null = null;
+export let db: Firestore | null = null;
+export let auth: Auth | null = null;
+
+if (isFirebaseConfigured) {
+  app = initializeApp(firebaseConfig);
+  db = firebaseConfig.firestoreDatabaseId
+    ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+    : getFirestore(app);
+  auth = getAuth(app);
+}
+
 export const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {
@@ -53,16 +92,17 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  const currentUser = auth?.currentUser;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
+      userId: currentUser?.uid ?? null,
+      email: currentUser?.email ?? null,
+      emailVerified: currentUser?.emailVerified ?? null,
+      isAnonymous: currentUser?.isAnonymous ?? null,
+      tenantId: currentUser?.tenantId ?? null,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -75,6 +115,7 @@ export function handleFirestoreError(
 }
 
 async function testConnection() {
+  if (!db) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -128,6 +169,7 @@ export function subscribeUserProfile(
   onData: (profile: UserProfileData | null) => void,
   onError: (err: unknown) => void
 ): Unsubscribe {
+  if (!db) return () => {};
   const path = `users/${uid}/profile/main`;
   const ref = doc(db, 'users', uid, 'profile', 'main');
   return onSnapshot(
@@ -169,6 +211,7 @@ export async function saveUserProfile(
   profile: UserProfileData,
   hasExistingDoc: boolean
 ): Promise<void> {
+  if (!db) return;
   const path = `users/${uid}/profile/main`;
   const ref = doc(db, 'users', uid, 'profile', 'main');
   const payload = sanitizeProfilePayload(profile, uid);
@@ -199,6 +242,7 @@ export function subscribeDepotProgress(
   onData: (progress: DepotProgressData | null) => void,
   onError: (err: unknown) => void
 ): Unsubscribe {
+  if (!db) return () => {};
   const path = `users/${uid}/progress/depot`;
   const ref = doc(db, 'users', uid, 'progress', 'depot');
   return onSnapshot(
@@ -229,6 +273,7 @@ export async function saveDepotProgress(
   progress: DepotProgressData,
   hasExistingDoc: boolean
 ): Promise<void> {
+  if (!db) return;
   const path = `users/${uid}/progress/depot`;
   const ref = doc(db, 'users', uid, 'progress', 'depot');
   const openedContainers = Array.from(
