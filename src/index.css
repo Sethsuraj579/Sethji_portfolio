@@ -651,16 +651,19 @@ html.ready .rv {
 
 .bento-waveform {
   flex: 1;
+  min-width: 0;
   height: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2px;
+  overflow: hidden;
   cursor: pointer;
 }
 
 .bento-wave-bar {
   width: 2px;
+  flex-shrink: 0;
   border-radius: 999px;
   background: #CFCBC4;
   transform-origin: center center;
@@ -944,6 +947,18 @@ html.ready .rv {
   background: rgba(0, 0, 0, 0.06);
 }
 
+.bento-sound-toggle {
+  gap: 5px;
+  padding: 4px 8px;
+}
+
+.bento-sound-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bento-secondary);
+  white-space: nowrap;
+}
+
 /* Reading card */
 .bento-read-content {
   position: relative;
@@ -1153,6 +1168,27 @@ html.ready .rv {
     height: 50px;
   }
 
+  .bento-voice-pill {
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 12px 0 10px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .bento-waveform {
+    min-width: 0;
+    flex: 1 1 0%;
+    gap: 1.5px;
+  }
+
+  .bento-wave-bar {
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 1px;
+    max-width: 2.5px;
+  }
+
   .bento-exp,
   .bento-listen,
   .bento-read,
@@ -1171,6 +1207,10 @@ html.ready .rv {
   .bento-listen-body {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .bento-track-info {
+    width: 100%;
   }
 
   .bento-album {
@@ -1203,6 +1243,21 @@ html.ready .rv {
   .bento-how-title {
     font-size: 22px;
     line-height: 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bento-waveform {
+    gap: 2px;
+  }
+
+  .bento-wave-bar:nth-child(even) {
+    display: none;
+  }
+
+  .bento-voice-time {
+    min-width: 30px;
+    font-size: 11px;
   }
 }
 

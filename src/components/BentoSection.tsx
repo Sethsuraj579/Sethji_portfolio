@@ -16,6 +16,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { BentoAudioEngine } from '../audio/bentoAudio';
 import { RESUME_PDF_PATH, type UserProfileData } from '../profileData';
 
 interface BentoSectionProps {
@@ -94,11 +95,14 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
   const trackFillRef = useRef<HTMLDivElement | null>(null);
   const trackTimeRef = useRef<HTMLSpanElement | null>(null);
 
+  const audioRef = useRef<BentoAudioEngine | null>(null);
+
   const [entered, setEntered] = useState(false);
   const [voicePlaying, setVoicePlaying] = useState(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [trackPlaying, setTrackPlaying] = useState(true);
   const [trackMuted, setTrackMuted] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
 
   // Mutable animation state read/written inside the single rAF clock loop
@@ -117,8 +121,21 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
   });
 
   useEffect(() => {
+    const engine = new BentoAudioEngine();
+    audioRef.current = engine;
+    return () => {
+      engine.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     stateRef.current.trackPlaying = trackPlaying;
   }, [trackPlaying]);
+
+  useEffect(() => {
+    audioRef.current?.setMuted(trackMuted);
+  }, [trackMuted]);
 
   useEffect(() => {
     stateRef.current.trackPos = TRACKS[trackIdx].startAt;
@@ -129,7 +146,10 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
     if (trackFillRef.current) {
       trackFillRef.current.style.width = `${(TRACKS[trackIdx].startAt / TRACKS[trackIdx].duration) * 100}%`;
     }
-  }, [trackIdx]);
+    if (audioUnlocked && trackPlaying) {
+      void audioRef.current?.playTrack(trackIdx);
+    }
+  }, [trackIdx, audioUnlocked, trackPlaying]);
 
   // Scale 1440x960 stage cleanly to fit desktop viewport without cropping
   useEffect(() => {
@@ -234,6 +254,9 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
           st.voicePos = 0;
           st.voicePlaying = false;
           setVoicePlaying(false);
+          if (audioRef.current?.getActiveKind() === 'voice') {
+            audioRef.current.stop();
+          }
         }
       }
       const voiceFrac = st.voicePos / VOICE_DURATION;
@@ -301,8 +324,29 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
   const toggleVoice = () => {
     const st = stateRef.current;
     st.voiceStartedAuto = true;
-    st.voicePlaying = !st.voicePlaying;
-    setVoicePlaying(st.voicePlaying);
+    const engine = audioRef.current;
+    if (!audioUnlocked && st.voicePlaying) {
+      // First tap while silent auto-play is active unlocks sound immediately
+      setAudioUnlocked(true);
+      setTrackMuted(false);
+      setTrackPlaying(false);
+      engine?.setMuted(false);
+      void engine?.playVoiceNote();
+      return;
+    }
+
+    const nextPlaying = !st.voicePlaying;
+    st.voicePlaying = nextPlaying;
+    setVoicePlaying(nextPlaying);
+    setAudioUnlocked(true);
+    setTrackMuted(false);
+    engine?.setMuted(false);
+    if (nextPlaying) {
+      setTrackPlaying(false);
+      void engine?.playVoiceNote();
+    } else if (engine?.getActiveKind() === 'voice') {
+      engine.stop();
+    }
   };
 
   const seekVoice = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -310,10 +354,69 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
     const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     stateRef.current.voicePos = frac * VOICE_DURATION;
     stateRef.current.voiceStartedAuto = true;
-    if (!stateRef.current.voicePlaying) {
-      stateRef.current.voicePlaying = true;
-      setVoicePlaying(true);
+    stateRef.current.voicePlaying = true;
+    setVoicePlaying(true);
+    setAudioUnlocked(true);
+    setTrackMuted(false);
+    setTrackPlaying(false);
+    audioRef.current?.setMuted(false);
+    void audioRef.current?.playVoiceNote();
+  };
+
+  const stopVoiceIfPlaying = () => {
+    if (stateRef.current.voicePlaying) {
+      stateRef.current.voicePlaying = false;
+      setVoicePlaying(false);
     }
+  };
+
+  const handleToggleTrackPlay = () => {
+    const engine = audioRef.current;
+    stopVoiceIfPlaying();
+    if (!audioUnlocked && trackPlaying) {
+      setAudioUnlocked(true);
+      setTrackMuted(false);
+      engine?.setMuted(false);
+      void engine?.playTrack(trackIdx);
+      return;
+    }
+    const next = !trackPlaying;
+    setTrackPlaying(next);
+    setAudioUnlocked(true);
+    if (next) {
+      setTrackMuted(false);
+      engine?.setMuted(false);
+      void engine?.playTrack(trackIdx);
+    } else {
+      engine?.stop();
+    }
+  };
+
+  const handleSelectTrack = (delta: number) => {
+    stopVoiceIfPlaying();
+    const nextIdx = (trackIdx + delta + TRACKS.length) % TRACKS.length;
+    setTrackIdx(nextIdx);
+    setTrackPlaying(true);
+    setAudioUnlocked(true);
+    setTrackMuted(false);
+    audioRef.current?.setMuted(false);
+    void audioRef.current?.playTrack(nextIdx);
+  };
+
+  const handleToggleMute = () => {
+    const engine = audioRef.current;
+    if (!audioUnlocked) {
+      stopVoiceIfPlaying();
+      setAudioUnlocked(true);
+      setTrackMuted(false);
+      setTrackPlaying(true);
+      engine?.setMuted(false);
+      void engine?.playTrack(trackIdx);
+      return;
+    }
+    const nextMuted = !trackMuted;
+    setTrackMuted(nextMuted);
+    engine?.setMuted(nextMuted);
   };
 
   const selectStep = (idx: number) => {
@@ -442,9 +545,11 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
             type="button"
             className="bento-voice-play"
             onClick={toggleVoice}
-            aria-label={voicePlaying ? 'Pause intro voice note' : 'Play intro voice note'}
+            aria-label={
+              !audioUnlocked || !voicePlaying ? 'Play intro voice note' : 'Pause intro voice note'
+            }
           >
-            {voicePlaying ? (
+            {audioUnlocked && voicePlaying ? (
               <Pause className="h-3.5 w-3.5 fill-current" />
             ) : (
               <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
@@ -568,6 +673,12 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
                     const rect = e.currentTarget.getBoundingClientRect();
                     const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                     stateRef.current.trackPos = frac * stateRef.current.trackDuration;
+                    stopVoiceIfPlaying();
+                    setAudioUnlocked(true);
+                    setTrackMuted(false);
+                    setTrackPlaying(true);
+                    audioRef.current?.setMuted(false);
+                    void audioRef.current?.playTrack(trackIdx);
                   }}
                 >
                   <div ref={trackFillRef} className="bento-progress-fill" style={{ width: '18%' }} />
@@ -583,7 +694,7 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
                   <button
                     type="button"
                     className="bento-ctrl-btn"
-                    onClick={() => setTrackIdx((i) => (i - 1 + TRACKS.length) % TRACKS.length)}
+                    onClick={() => handleSelectTrack(-1)}
                     aria-label="Previous track"
                   >
                     <SkipBack className="h-4 w-4 fill-current" />
@@ -591,19 +702,25 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
                   <button
                     type="button"
                     className="bento-ctrl-btn"
-                    onClick={() => setTrackPlaying((p) => !p)}
-                    aria-label={trackPlaying ? 'Pause track' : 'Play track'}
+                    onClick={handleToggleTrackPlay}
+                    aria-label={
+                      !audioUnlocked
+                        ? 'Play track sound'
+                        : trackPlaying
+                          ? 'Pause track'
+                          : 'Play track'
+                    }
                   >
-                    {trackPlaying ? (
-                      <Pause className="h-4 w-4 fill-current" />
-                    ) : (
+                    {!audioUnlocked || !trackPlaying ? (
                       <Play className="h-4 w-4 fill-current" />
+                    ) : (
+                      <Pause className="h-4 w-4 fill-current" />
                     )}
                   </button>
                   <button
                     type="button"
                     className="bento-ctrl-btn"
-                    onClick={() => setTrackIdx((i) => (i + 1) % TRACKS.length)}
+                    onClick={() => handleSelectTrack(1)}
                     aria-label="Next track"
                   >
                     <SkipForward className="h-4 w-4 fill-current" />
@@ -612,12 +729,15 @@ export const BentoSection: React.FC<BentoSectionProps> = ({
 
                 <button
                   type="button"
-                  className="bento-ctrl-btn"
-                  onClick={() => setTrackMuted((m) => !m)}
-                  aria-label={trackMuted ? 'Unmute player' : 'Mute player'}
+                  className="bento-ctrl-btn bento-sound-toggle"
+                  onClick={handleToggleMute}
+                  aria-label={trackMuted || !audioUnlocked ? 'Turn on music sound' : 'Mute music'}
                 >
-                  {trackMuted ? (
-                    <VolumeX className="h-4 w-4" />
+                  {trackMuted || !audioUnlocked ? (
+                    <>
+                      <VolumeX className="h-4 w-4" />
+                      {!audioUnlocked && <span className="bento-sound-hint">Tap for sound</span>}
+                    </>
                   ) : (
                     <Volume2 className="h-4 w-4" />
                   )}
