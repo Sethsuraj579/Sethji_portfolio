@@ -42,12 +42,12 @@ export const PROFILE_LIMITS = {
   certifications: 800,
 } as const;
 
-export const RESUME_PDF_PATH = '/assets/aistudio/Suraj_Seth_Resume_v2_2651e79d.pdf';
+export const RESUME_PDF_PATH = '/assets/aistudio/Suraj_Seth_Resume_v3_591b0e21.pdf';
 
-/** Pre-populated from Suraj Seth's uploaded resume PDF. */
+/** Pre-populated from Suraj Seth's uploaded v3 resume PDF. */
 export const DEFAULT_PROFILE: UserProfileData = {
   fullName: 'Suraj Seth',
-  headline: 'Application Developer & CS Undergraduate',
+  headline: 'Software Developer & CS Undergraduate',
   location: 'Jaunpur 222001, Uttar Pradesh, India',
   phone: '+91 7388477075',
   email: 'sethsuraj520@gmail.com',
@@ -55,19 +55,19 @@ export const DEFAULT_PROFILE: UserProfileData = {
   github: 'github.com/Sethsuraj579',
   wikimedia: 'https://meta.wikimedia.org/wiki/User:Suraj_Seth',
   summary:
-    'Passionate Application Developer and Computer Science undergraduate with a robust foundation in Python, full-stack web development, data structures, and artificial intelligence solutions. Experienced in driving open-source backend bug fixes and feature rollouts for international projects like MediaWiki and Rocket.Chat, alongside practical experience in building predictive machine learning models and cloud workflows.',
+    'Passionate Software Developer and Computer Science undergraduate with a robust foundation in Python, full-stack web development, data structures, and artificial intelligence solutions. Experienced in driving open-source backend bug fixes and feature rollouts for international projects like MediaWiki and Rocket.Chat, alongside practical experience in building predictive machine learning models and cloud workflows.',
   education:
     'B.Tech in Computer Science & Engineering — Prasad Institute of Technology, Jaunpur (2023 – 2027) | SGPA: 7.8 / 10.0',
   skills:
-    'Python, JavaScript, SQL, HTML, CSS, Django, React, Node.js, REST APIs, Generative AI, RAG Pipelines, Scikit-Learn, Pandas, NumPy, Google ADK, Git, GitHub, Docker, Postman, pytest, Linux',
+    'Python, JavaScript, SQL, HTML, CSS, Django, React, Node.js, FastAPI, REST APIs, Generative AI, RAG Pipelines, Scikit-Learn, Pandas, NumPy, Google ADK, Hyperledger Fabric, Git, GitHub, Docker, Postman, pytest, Linux',
   workExperience:
     'EdiGlobe — Machine Learning Intern (5 Jun 2026 – 5 Aug 2026): COVID-19 Behavior Analysis Project with Python, Pandas, Scikit-Learn, EDA, Matplotlib & Seaborn. | IBM — Cloud Computing Virtual Intern (18 Jul 2025 – 18 Aug 2025): Containerization with Docker, VM setups, and cloud deployment workflows.',
   openSource:
     'Wikimedia Foundation - MediaWiki (13 Jan 2026 – 3 Sep 2026): MediaWiki Core & Extensions Contributor (Scribunto, Meta-Wiki, automatic TOC links, Phabricator & Gerrit). | Rocket.Chat (3 Mar 2026 – 4 Apr 2026): Open Source Contributor (bug fixes, feature updates, PR reviews).',
   projects:
-    'AI Project Analyzer (2 Jan – 4 Mar 2026): Python, Gemini API, React, Node.js, REST APIs, pytest & Postman. | LegalSimplify AI (24 Dec 2025 – 13 Jan 2026): Python, Django, React, AI APIs for legal document summarization.',
+    'AITO — Adaptive Intelligence Transaction Orchestrator (Aug 2026 – Present): Hyperledger Fabric, FastAPI, AI/ML, Django, React. | AI Project Analyzer (2 Jan – 4 Mar 2026): Python, Gemini API, React, Node.js, pytest. | LegalSimplify AI (24 Dec 2025 – 13 Jan 2026): Python, Django, React, AI APIs.',
   certifications:
-    'Google Skill Badges: Engineer AI Agents with ADK, App Building with AppSheet | Certificates: Deloitte Data Analytics Job Simulation, EdiGlobe ML Internship, IBM Cloud Virtual Internship | Technical Innovation: Hack2Skill',
+    'IEEE UPCON 2026 Research Paper Accepted (IIT Kanpur, AITO Paper ID 1520) | Best Contributor Award: WikiClub India | Google Skill Badges: Engineer AI Agents with ADK, App Building with AppSheet | Deloitte Data Analytics & Hack2Skill',
   depotMode: 'profile',
 };
 
@@ -121,10 +121,10 @@ export const CONTAINER_SPECS: ContainerCardContent[] = [
     titlePrefix: 'Selected ',
     titleAccent: 'builds.',
     chips: [
+      'AITO · Hyperledger',
       'AI Project Analyzer',
       'LegalSimplify AI',
       'COVID-19 Behavior EDA',
-      'Gemini & Django APIs',
     ],
     menuLabel: 'Open selected projects',
   },
@@ -139,7 +139,7 @@ export const CONTAINER_SPECS: ContainerCardContent[] = [
     eyebrow: '01 / HELLO',
     titlePrefix: 'Hi, I’m ',
     titleAccent: 'Suraj.',
-    body: 'Application Developer & B.Tech CS undergrad (SGPA 7.8) building Python, React & AI systems.',
+    body: 'Software Developer & B.Tech CS undergrad (SGPA 7.8) building Python, React, Hyperledger & AI systems.',
     menuLabel: 'Open about Suraj Seth',
   },
   {
@@ -153,7 +153,7 @@ export const CONTAINER_SPECS: ContainerCardContent[] = [
     eyebrow: '05 / TECH STACK',
     titlePrefix: 'My ',
     titleAccent: 'stack.',
-    chips: ['Python · Django', 'React · Node.js', 'GenAI · RAG', 'Docker · pytest'],
+    chips: ['Python · Django', 'React · FastAPI', 'GenAI · RAG', 'Hyperledger · Docker'],
     menuLabel: 'Open tech stack',
   },
   {
@@ -200,10 +200,10 @@ export const CONTAINER_SPECS: ContainerCardContent[] = [
     pos: [1196, 616, 120],
     rot: [0.2, -0.28, -0.32],
     eyebrow: '06 / CREDENTIALS',
-    titlePrefix: 'Badges & ',
+    titlePrefix: 'Awards & ',
     titleAccent: 'degrees.',
-    body: 'B.Tech CSE (Prasad Inst., 2023–27) · Google ADK & AppSheet · Deloitte · Hack2Skill.',
-    menuLabel: 'Open education and certifications',
+    body: 'IEEE UPCON 2026 (IIT Kanpur) · WikiClub India Award · Google ADK & AppSheet · B.Tech CSE.',
+    menuLabel: 'Open education, awards and certifications',
   },
 ];
 
@@ -299,10 +299,10 @@ export function buildCardOverridesFromProfile(
       titlePrefix: 'Selected ',
       titleAccent: 'builds.',
       chips: [
+        'AITO · Hyperledger',
         'AI Project Analyzer',
         'LegalSimplify AI',
         'COVID-19 Behavior EDA',
-        'Gemini & Django APIs',
       ],
     },
     process: {
@@ -317,14 +317,14 @@ export function buildCardOverridesFromProfile(
         skillList.length >= 4
           ? [
               `${skillList[0]} · ${skillList[5] || skillList[1]}`,
-              `${skillList[6] || skillList[1]} · ${skillList[7] || skillList[2]}`,
-              `${skillList[9] || 'GenAI'} · ${skillList[10] || 'RAG'}`,
-              `${skillList[16] || 'Docker'} · ${skillList[18] || 'pytest'}`,
+              `${skillList[6] || skillList[1]} · ${skillList[8] || 'FastAPI'}`,
+              `${skillList[10] || 'GenAI'} · ${skillList[11] || 'RAG'}`,
+              `${skillList[16] || 'Hyperledger'} · ${skillList[19] || 'Docker'}`,
             ]
-          : ['Python · Django', 'React · Node.js', 'GenAI · RAG', 'Docker · pytest'],
+          : ['Python · Django', 'React · FastAPI', 'GenAI · RAG', 'Hyperledger · Docker'],
     },
     archive: {
-      titlePrefix: 'Badges & ',
+      titlePrefix: 'Awards & ',
       titleAccent: 'degrees.',
       body: archiveShort,
     },

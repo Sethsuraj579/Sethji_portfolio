@@ -943,6 +943,11 @@ export class DepotController {
       this.callbacks.onPillOverlap(false);
       return;
     }
+    const canvasRect = this.canvas.getBoundingClientRect();
+    const pLeft = pillRect.left - canvasRect.left;
+    const pRight = pillRect.right - canvasRect.left;
+    const pTop = pillRect.top - canvasRect.top;
+    const pBottom = pillRect.bottom - canvasRect.top;
 
     const theta = THREE.MathUtils.degToRad(this.isPortrait ? 98 : 122);
     const dW = (rig.L / 2 - rig.F) * scale;
@@ -972,10 +977,10 @@ export class DepotController {
 
     const pad = 8;
     const overlaps =
-      maxX + pad >= pillRect.left &&
-      minX - pad <= pillRect.right &&
-      maxY + pad >= pillRect.top &&
-      minY - pad <= pillRect.bottom;
+      maxX + pad >= pLeft &&
+      minX - pad <= pRight &&
+      maxY + pad >= pTop &&
+      minY - pad <= pBottom;
 
     this.callbacks.onPillOverlap(overlaps);
   }

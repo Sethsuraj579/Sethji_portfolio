@@ -9,6 +9,7 @@ import {
   subscribeUserProfile,
 } from './firebase';
 import { DepotController, type CardBox } from './depot/DepotScene';
+import { BentoSection } from './components/BentoSection';
 import { ProfileDrawer } from './components/ProfileDrawer';
 import {
   buildCardOverridesFromProfile,
@@ -381,8 +382,19 @@ function DepotApp() {
       ? 'NADIA’S DEPOT · 7 CONTAINERS · 2026'
       : `${(profile.fullName || 'SURAJ SETH').toUpperCase()} · 7 CONTAINERS · 2026`;
 
+  const scrollToBento = useCallback(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('bento')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
+
+  const scrollToDepot = useCallback(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('depot')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
+
   return (
-    <main ref={stageRef} className="stage">
+    <>
+      <main ref={stageRef} id="depot" className="stage">
       {/* 1. Giant cream word */}
       <div className="word rv" aria-hidden="true">
         <span ref={wordRef} id="word">
@@ -446,8 +458,16 @@ function DepotApp() {
         PICK A CONTAINER ↓
       </div>
 
-      {/* 5. Eyebrow */}
+      {/* 5. Eyebrow & scroll to Bento button */}
       <div className="eyebrow rv">{eyebrowText}</div>
+      <button
+        type="button"
+        className="scroll-bento-btn rv"
+        onClick={scrollToBento}
+        aria-label="Scroll to Bento profile section"
+      >
+        Bento Profile ↓
+      </button>
 
       {/* 6. Card inside open container */}
       {activeSpec && cardBox && (
@@ -514,7 +534,16 @@ function DepotApp() {
         ))}
       </nav>
 
-      {/* Profile & Sync Drawer */}
+      </main>
+
+      {/* Page 2: Scaled 1440x960 Bento Profile Section */}
+      <BentoSection
+        profile={profile}
+        onScrollToDepot={scrollToDepot}
+        onOpenProfileDrawer={() => setDrawerOpen(true)}
+      />
+
+      {/* Profile & Sync Drawer (shared across both sections) */}
       <ProfileDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -528,9 +557,12 @@ function DepotApp() {
         onSignOut={handleSignOut}
         onSaveProfile={handleSaveProfile}
         onResetProgress={handleResetProgress}
-        onJumpToContainer={(id) => void controllerRef.current?.pick(id)}
+        onJumpToContainer={(id) => {
+          scrollToDepot();
+          void controllerRef.current?.pick(id);
+        }}
       />
-    </main>
+    </>
   );
 }
 
